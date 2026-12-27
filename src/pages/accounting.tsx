@@ -29,9 +29,10 @@ export function AccountingPage() {
           <section className="panel">
             <h2>店舗ごとの預り金</h2>
             {b.shops.length === 0 ? <p className="sub">預かっているお金はありません。</p> : (
-              <dl className="pairs">
-                {b.shops.map((s) => <div key={s.shopId}><dt><ShopName id={s.shopId} /></dt><dd>{yen(s.depositYen)}</dd></div>)}
-              </dl>
+              <table className="table">
+                <thead><tr><th>店舗</th><th className="num">預り金</th></tr></thead>
+                <tbody>{b.shops.map((s) => <tr key={s.shopId}><td><ShopName id={s.shopId} /></td><td className="num">{yen(s.depositYen)}</td></tr>)}</tbody>
+              </table>
             )}
           </section>
         )}
@@ -83,7 +84,7 @@ function Journal() {
   const journal = useInfiniteQuery(AccountingService.method.listJournal, { month, pageToken: "" }, {
     pageParamKey: "pageToken", getNextPageParam: (last) => last.nextPageToken || undefined,
   });
-  const save = useMutation(AccountingService.method.exportJournal, { onSuccess: (d) => download(d.csv, `仕訳-${month}.csv`) });
+  const save = useMutation(AccountingService.method.exportJournal, { onSuccess: (d) => download(d.csv, `nakamise-journal-${month}.csv`) });
   return (
     <section className="panel">
       <header className="head">
@@ -107,10 +108,10 @@ function Journal() {
                 <tbody>
                   {list.map((e) => (
                     <tr key={e.id}>
-                      <td><b>{journalLabels[e.kind]}</b></td>
+                      <td className="keep"><b>{journalLabels[e.kind]}</b></td>
                       <td>{dateLabel(e.occurredAt)}</td>
-                      <td data-label="借方">{accountLabels[e.debit]}</td>
-                      <td data-label="貸方">{accountLabels[e.credit]}</td>
+                      <td className="keep" data-label="借方">{accountLabels[e.debit]}</td>
+                      <td className="keep" data-label="貸方">{accountLabels[e.credit]}</td>
                       <td><ShopName id={e.shopId} /></td>
                       <td className="num">{yen(e.amountYen)}</td>
                     </tr>

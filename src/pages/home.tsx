@@ -49,7 +49,7 @@ export function HomePage() {
             <Loaded query={payouts}>
               {(d) => d.settlements.length === 0 ? <p className="sub">承認を待つ支払いはありません。</p> : (
                 <ul className="queue">
-                  {d.settlements.slice(0, shown).map((s) => <li key={s.id}><Link to={`/shops/${s.shopId}/payouts/${s.id}`}><b><ShopName id={s.shopId} /></b><span>{yen(s.payoutYen)}</span></Link></li>)}
+                  {d.settlements.slice(0, shown).map((s) => <li key={s.id}><Link to={`/payouts/${s.shopId}/${s.id}`}><b><ShopName id={s.shopId} /></b><span>{yen(s.payoutYen)}</span></Link></li>)}
                   {d.settlements.length > shown && <li><Link to={`/payouts?status=${SettlementStatus.CLOSED}`}>すべて見る</Link></li>}
                 </ul>
               )}

@@ -79,7 +79,7 @@ export const router = createBrowserRouter([
       { path: "shops/:shopId/products/:productId", Component: ProductPage },
       { path: "categories", Component: CategoriesPage },
       { path: "payouts", Component: PayoutsPage },
-      { path: "shops/:shopId/payouts/:settlementId", Component: PayoutPage },
+      { path: "payouts/:shopId/:settlementId", Component: PayoutPage },
       { path: "accounting", Component: AccountingPage },
       { path: "mail", Component: MailPage },
       { path: "staff", Component: StaffPage },

@@ -45,8 +45,8 @@ export function PayoutsPage() {
                 <tbody>
                   {list.map((s) => (
                     <tr key={s.id}>
-                      <td><Link className="row" to={`/shops/${s.shopId}/payouts/${s.id}`}><ShopName id={s.shopId} /></Link></td>
-                      <td>{dayLabel(s.cutoffAt)}</td>
+                      <td><Link className="row" to={`/payouts/${s.shopId}/${s.id}`}><ShopName id={s.shopId} /></Link></td>
+                      <td className="keep">{dayLabel(s.cutoffAt)}</td>
                       <td className="num" data-label="売上">{yen(s.salesYen)}</td>
                       <td className="num" data-label="返金">{yen(-s.refundYen)}</td>
                       <td className="num" data-label="手数料">{yen(-s.commissionYen)}</td>
@@ -94,7 +94,7 @@ export function PayoutPage() {
               {can("accountant") && s.status === SettlementStatus.FAILED && <button className="button" disabled={retry.isPending} onClick={() => retry.mutate({ shopId, settlementId })}>もう一度送金する</button>}
               <PrintButton />
             </Head>
-            {s.status === SettlementStatus.FAILED && <p className="notice warn banner">決済代行会社に送金を断られました。店舗の口座の登録を確かめてから、もう一度送金してください。</p>}
+            {s.status === SettlementStatus.FAILED && <p className="notice warn banner">決済代行会社に送金を断られました。口座の登録と、送金できる最低の額を確かめてから、もう一度送金してください。</p>}
             <Problem error={retry.error} />
             <Statement data={d} to={profile?.legalName ?? ""} />
             {asking && (
