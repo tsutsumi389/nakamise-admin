@@ -5,6 +5,7 @@ import { createBrowserRouter, Link, NavLink, Outlet, useOutletContext } from "re
 import type { Role } from "./labels.ts";
 import { CategoriesPage } from "./pages/categories.tsx";
 import { HomePage } from "./pages/home.tsx";
+import { MailPage } from "./pages/mail.tsx";
 import { ProductPage, ProductsPage } from "./pages/products.tsx";
 import { ShopPage, ShopsPage } from "./pages/shops.tsx";
 import { StaffPage } from "./pages/staff.tsx";
@@ -35,6 +36,7 @@ function Layout({ viewer }: { viewer: Viewer }) {
     { to: "/shops", text: "店舗", icon: "shop", count: shops.data?.shops.length, show: true },
     { to: "/products", text: "商品の審査", icon: "products", count: products.data?.products.length, show: can("product_reviewer") },
     { to: "/categories", text: "カテゴリ", icon: "category", show: can("product_reviewer") },
+    { to: "/mail", text: "メールの記録", icon: "mail", show: true },
     { to: "/staff", text: "スタッフ", icon: "people", show: can() },
   ];
   return (
@@ -66,6 +68,7 @@ export const router = createBrowserRouter([
       { path: "products", Component: ProductsPage },
       { path: "shops/:shopId/products/:productId", Component: ProductPage },
       { path: "categories", Component: CategoriesPage },
+      { path: "mail", Component: MailPage },
       { path: "staff", Component: StaffPage },
       { path: "*", Component: Missing },
     ],

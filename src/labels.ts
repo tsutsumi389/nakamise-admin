@@ -1,4 +1,5 @@
 import { ProductStatus, TaxCategory } from "@nakamise/contracts/catalog/v1/catalog_service";
+import { MessageStatus } from "@nakamise/contracts/notification/v1/notification_service";
 import { ShopStatus } from "@nakamise/contracts/seller/v1/seller_service";
 import type { Label } from "./shared/ui.tsx";
 
@@ -34,3 +35,11 @@ export const roles = [
 
 export type Role = (typeof roles)[number]["id"];
 export const roleText = (id: string) => roles.find((r) => r.id === id)?.text ?? id;
+
+export const mailLabels: Record<MessageStatus, Label> = {
+  [MessageStatus.UNSPECIFIED]: { text: "不明", tone: "off" },
+  [MessageStatus.PENDING]: { text: "送信待ち", tone: "wait" },
+  [MessageStatus.SENT]: { text: "送信済み", tone: "good" },
+  [MessageStatus.FAILED]: { text: "送れず", tone: "bad" },
+  [MessageStatus.SKIPPED]: { text: "送らず", tone: "off" },
+};
