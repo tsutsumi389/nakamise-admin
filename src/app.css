@@ -1,0 +1,12 @@
+/* 運営の画面だけの部品。 */
+.columns { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-l); align-items: start; }
+.queue li + li { border-top: 1px solid var(--line); }
+.queue a { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 14px; text-decoration: none; }
+.queue a:hover b { text-decoration: underline; }
+.queue .image { flex: none; width: 48px; }
+.queue .with-image { flex: 1; }
+.checks { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 0; padding: 0; border: 0; }
+.checks legend { padding: 0; font-size: var(--text-s); font-weight: 700; }
+.inline-form { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+.inline-form .field { flex: 1 1 260px; }
+@media (max-width: 860px) { .columns { grid-template-columns: minmax(0, 1fr); } }
