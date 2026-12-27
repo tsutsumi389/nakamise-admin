@@ -19,6 +19,7 @@ export function AccountingPage() {
             { label: accountLabels[Account.SHOP_DEPOSIT], value: yen(b.shopDepositYen), note: "これから出店者に渡すお金" },
             { label: accountLabels[Account.COMMISSION_REVENUE], value: yen(b.commissionRevenueYen), note: "モールの収入（税抜き）" },
             { label: accountLabels[Account.CONSUMPTION_TAX], value: yen(b.consumptionTaxYen), note: "手数料に含まれる消費税" },
+            { label: accountLabels[Account.PROMOTION_EXPENSE], value: yen(b.promotionExpenseYen), note: "モールのクーポンとポイントの負担" },
           ]} />
         )}
       </Loaded>

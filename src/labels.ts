@@ -3,6 +3,7 @@ import { ProductStatus, TaxCategory } from "@nakamise/contracts/catalog/v1/catal
 import { MessageStatus } from "@nakamise/contracts/notification/v1/notification_service";
 import { ShopStatus } from "@nakamise/contracts/seller/v1/seller_service";
 import { SettlementStatus } from "@nakamise/contracts/settlement/v1/settlement_service";
+import { ReportReason } from "@nakamise/contracts/support/v1/support_service";
 import type { Label } from "./shared/ui.tsx";
 
 export const shopLabels: Record<ShopStatus, Label> = {
@@ -33,6 +34,7 @@ export const roles = [
   { id: "admin", text: "管理者", detail: "すべての操作と、スタッフの登録" },
   { id: "shop_reviewer", text: "出店審査", detail: "出店の承認、店舗の休止と再開、手数料率の変更" },
   { id: "product_reviewer", text: "商品審査", detail: "商品の承認、販売の停止、カテゴリ" },
+  { id: "support", text: "顧客対応", detail: "お客さまと店舗の相談、商品の通報、レビュー" },
   { id: "accountant", text: "経理", detail: "売上の締め、出店者への支払い、会計の記録" },
 ] as const;
 
@@ -62,6 +64,7 @@ export const accountLabels: Record<Account, string> = {
   [Account.SHOP_DEPOSIT]: "預り金",
   [Account.COMMISSION_REVENUE]: "販売手数料",
   [Account.CONSUMPTION_TAX]: "仮受消費税",
+  [Account.PROMOTION_EXPENSE]: "販売促進費",
 };
 
 export const journalLabels: Record<JournalKind, string> = {
@@ -70,6 +73,8 @@ export const journalLabels: Record<JournalKind, string> = {
   [JournalKind.REFUND]: "返金",
   [JournalKind.COMMISSION]: "手数料",
   [JournalKind.PAYOUT]: "支払い",
+  [JournalKind.PROMOTION]: "販促の負担",
+  [JournalKind.PROMOTION_REVERSAL]: "販促の負担の戻し",
 };
 
 export const discrepancyLabels: Record<DiscrepancyKind, string> = {
@@ -80,4 +85,12 @@ export const discrepancyLabels: Record<DiscrepancyKind, string> = {
   [DiscrepancyKind.NOT_IN_JOURNAL]: "会計の記録がない",
   [DiscrepancyKind.JOURNAL_AMOUNT]: "会計の記録と額が違う",
   [DiscrepancyKind.ONLY_IN_JOURNAL]: "会計にだけ記録がある",
+};
+
+export const reportReasons: Record<ReportReason, string> = {
+  [ReportReason.UNSPECIFIED]: "不明",
+  [ReportReason.DANGEROUS]: "危険な商品、売ってはいけない商品",
+  [ReportReason.COUNTERFEIT]: "偽物や、権利を侵している疑い",
+  [ReportReason.MISLEADING]: "説明が事実と違う",
+  [ReportReason.OTHER]: "そのほか",
 };

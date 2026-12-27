@@ -2,8 +2,10 @@ import { useQuery } from "@connectrpc/connect-query";
 import { CatalogService } from "@nakamise/contracts/catalog/v1/catalog_service";
 import { SellerService, ShopStatus } from "@nakamise/contracts/seller/v1/seller_service";
 import { SettlementService, SettlementStatus } from "@nakamise/contracts/settlement/v1/settlement_service";
+import { SupportService, ThreadStatus } from "@nakamise/contracts/support/v1/support_service";
 import { Link } from "react-router";
 import { reviewPageSize, useMe } from "../app.tsx";
+import { reportReasons } from "../labels.ts";
 import { dateLabel, yen } from "../shared/format.ts";
 import { Head, Loaded, ProductImage } from "../shared/ui.tsx";
 import { ShopName } from "./shop-name.tsx";
@@ -15,6 +17,8 @@ export function HomePage() {
   const shops = useQuery(SellerService.method.listShops, { status: ShopStatus.APPLIED, pageSize: reviewPageSize });
   const products = useQuery(CatalogService.method.listProductsForReview, { pageSize: reviewPageSize }, { enabled: can("product_reviewer") });
   const payouts = useQuery(SettlementService.method.listSettlements, { status: SettlementStatus.CLOSED, pageSize: reviewPageSize }, { enabled: can("accountant") });
+  const consultations = useQuery(SupportService.method.listThreads, { status: ThreadStatus.ESCALATED, pageSize: reviewPageSize }, { enabled: can("support") });
+  const reports = useQuery(SupportService.method.listReports, { pageSize: reviewPageSize }, { enabled: can("support", "product_reviewer") });
   return (
     <>
       <Head title="対応待ち" />
@@ -38,6 +42,32 @@ export function HomePage() {
                 <ul className="queue">
                   {d.products.slice(0, shown).map((p) => <li key={p.id}><Link to={`/shops/${p.shopId}/products/${p.id}`}><span className="with-image"><ProductImage src={p.content?.imageUrls[0]} name={p.content?.name ?? ""} /><b>{p.content?.name}</b></span></Link></li>)}
                   {d.products.length > shown && <li><Link to="/products">すべて見る</Link></li>}
+                </ul>
+              )}
+            </Loaded>
+          </section>
+        )}
+        {can("support") && (
+          <section className="panel">
+            <h2>お客さまと店舗の相談</h2>
+            <Loaded query={consultations}>
+              {(d) => d.threads.length === 0 ? <p className="sub">対応を待つ相談はありません。</p> : (
+                <ul className="queue">
+                  {d.threads.slice(0, shown).map((t) => <li key={t.id}><Link to={`/consultations/${t.id}`}><b>{t.subject}</b><span className="sub">{t.shopName}</span></Link></li>)}
+                  {d.threads.length > shown && <li><Link to="/consultations">すべて見る</Link></li>}
+                </ul>
+              )}
+            </Loaded>
+          </section>
+        )}
+        {can("support", "product_reviewer") && (
+          <section className="panel">
+            <h2>商品の通報</h2>
+            <Loaded query={reports}>
+              {(d) => d.reports.length === 0 ? <p className="sub">対応を待つ通報はありません。</p> : (
+                <ul className="queue">
+                  {d.reports.slice(0, shown).map((r) => <li key={r.id}><Link to="/reports"><b>{r.productName}</b><span className="sub">{reportReasons[r.reason]}</span></Link></li>)}
+                  {d.reports.length > shown && <li><Link to="/reports">すべて見る</Link></li>}
                 </ul>
               )}
             </Loaded>
