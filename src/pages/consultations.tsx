@@ -18,7 +18,7 @@ const about = (t: Thread) => (t.productId ? `/shops/${t.shopId}/products/${t.pro
 export function ConsultationPage() {
   const { threadId = "" } = useParams();
   const [asking, setAsking] = useState(false);
-  const resolve = useMutation(SupportService.method.resolveThread);
+  const resolve = useMutation(SupportService.method.resolveThread, { meta: { done: "対応を終えました" } });
   return (
     <>
       <ThreadView

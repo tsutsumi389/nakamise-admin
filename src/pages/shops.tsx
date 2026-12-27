@@ -6,7 +6,7 @@ import { Link, useParams, useSearchParams } from "react-router";
 import { useMe } from "../app.tsx";
 import { productLabels, shopLabels } from "../labels.ts";
 import { dateLabel, parsePercent, percent, yen } from "../shared/format.ts";
-import { Ask, Empty, Field, Head, Loaded, More, Problem, ProductImage, State, text } from "../shared/ui.tsx";
+import { Ask, Careful, Empty, Field, Head, Loaded, More, Next, Problem, ProductImage, State, text } from "../shared/ui.tsx";
 
 const filters = [
   { status: ShopStatus.UNSPECIFIED, text: "すべて" },
@@ -60,7 +60,7 @@ export function ShopPage() {
   const { shopId = "" } = useParams();
   const { can } = useMe();
   const shop = useQuery(SellerService.method.getShop, { shopId });
-  const resume = useMutation(SellerService.method.resumeShop);
+  const resume = useMutation(SellerService.method.resumeShop, { meta: { done: "営業を再開しました" } });
   const [asking, setAsking] = useState<Asking>();
   return (
     <Loaded query={shop}>
@@ -72,22 +72,17 @@ export function ShopPage() {
           <>
             <Head title={p?.name} back={{ to: "/shops", text: "店舗の一覧" }}>
               <State label={shopLabels[s.status]} />
-              {can("shop_reviewer") && s.status === ShopStatus.APPLIED && (
-                <>
-                  <button className="button" onClick={() => setAsking("approve")}>承認する</button>
-                  <button className="button danger" onClick={() => setAsking("reject")}>承認しない</button>
-                </>
-              )}
-              {can("shop_reviewer") && open && (
-                <>
-                  {s.status === ShopStatus.SUSPENDED && <button className="button" disabled={resume.isPending} onClick={() => resume.mutate({ shopId })}>営業を再開する</button>}
-                  {s.status === ShopStatus.ACTIVE && <button className="button danger" onClick={() => setAsking("suspend")}>休止させる</button>}
-                  <button className="button quiet" onClick={() => setAsking("rate")}>手数料率を変える</button>
-                  <button className="button danger" onClick={() => setAsking("close")}>退店させる</button>
-                </>
-              )}
+              {can("shop_reviewer") && s.status === ShopStatus.SUSPENDED && <button className="button" disabled={resume.isPending} onClick={() => resume.mutate({ shopId })}>営業を再開する</button>}
             </Head>
             <div className="stack">
+              {can("shop_reviewer") && s.status === ShopStatus.APPLIED && (
+                <Next title="出店を認めるか決める" actions={<>
+                  <button className="button" onClick={() => setAsking("approve")}>承認する</button>
+                  <button className="button quiet" onClick={() => setAsking("reject")}>承認しない</button>
+                </>}>
+                  <p className="sub">下の販売業者の情報を確かめてください。承認すると、店舗が商品を登録できます。</p>
+                </Next>
+              )}
               {s.statusReason && <p className="notice warn">理由: {s.statusReason}</p>}
               <Problem error={resume.error} />
               <section className="panel">
@@ -100,11 +95,17 @@ export function ShopPage() {
                   <div><dt>メールアドレス</dt><dd>{p?.email}</dd></div>
                   <div><dt>登録番号</dt><dd>{p?.invoiceRegistrationNumber || "未登録"}</dd></div>
                   <div><dt>申込日時</dt><dd>{dateLabel(s.createdAt)}</dd></div>
-                  {open && <div><dt>販売手数料</dt><dd>{percent(s.commissionRateBps)}</dd></div>}
+                  {open && <div><dt>販売手数料</dt><dd className="with-action">{percent(s.commissionRateBps)}{can("shop_reviewer") && <button className="button quiet small" onClick={() => setAsking("rate")}>変える</button>}</dd></div>}
                   {open && <div><dt>送料</dt><dd>{yen(s.shippingRule?.flatFeeYen ?? 0n)}{!!s.shippingRule?.freeThresholdYen && `（${yen(s.shippingRule.freeThresholdYen)}以上で無料）`}</dd></div>}
                 </dl>
               </section>
               {s.status !== ShopStatus.APPLIED && s.status !== ShopStatus.REJECTED && <ShopProducts shopId={shopId} />}
+              {can("shop_reviewer") && open && (
+                <Careful items={[
+                  ...(s.status === ShopStatus.ACTIVE ? [{ text: "お客さまの画面から商品が消えます。後から再開できます。", action: "休止させる", onClick: () => setAsking("suspend") }] : []),
+                  { text: "すべての商品の販売を終えます。元に戻せません。", action: "退店させる", onClick: () => setAsking("close") },
+                ]} />
+              )}
             </div>
             {asking && <Decide shop={s} asking={asking} onClose={() => setAsking(undefined)} />}
           </>
@@ -115,11 +116,11 @@ export function ShopPage() {
 }
 
 function Decide({ shop, asking, onClose }: { shop: Shop; asking: Asking; onClose: () => void }) {
-  const approve = useMutation(SellerService.method.approveShop);
-  const setRate = useMutation(SellerService.method.setCommissionRate);
-  const reject = useMutation(SellerService.method.rejectShop);
-  const suspend = useMutation(SellerService.method.suspendShop);
-  const close = useMutation(SellerService.method.closeShop);
+  const approve = useMutation(SellerService.method.approveShop, { meta: { done: "出店を承認しました" } });
+  const setRate = useMutation(SellerService.method.setCommissionRate, { meta: { done: "手数料率を変えました" } });
+  const reject = useMutation(SellerService.method.rejectShop, { meta: { done: "承認しないことを伝えました" } });
+  const suspend = useMutation(SellerService.method.suspendShop, { meta: { done: "休止させました" } });
+  const close = useMutation(SellerService.method.closeShop, { meta: { done: "退店させました" } });
   const [problem, setProblem] = useState<string>();
   const shopId = shop.id;
   const done = { onSuccess: onClose };

@@ -9,7 +9,7 @@ function tree(all: Category[], parent = "", depth = 0): { category: Category; de
 
 export function CategoriesPage() {
   const categories = useQuery(CatalogService.method.listCategories, {});
-  const create = useMutation(CatalogService.method.createCategory);
+  const create = useMutation(CatalogService.method.createCategory, { meta: { done: "カテゴリを加えました" } });
   return (
     <>
       <Head title="カテゴリ" />

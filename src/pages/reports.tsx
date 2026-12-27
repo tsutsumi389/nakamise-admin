@@ -12,7 +12,7 @@ export function ReportsPage() {
   const [search] = useSearchParams();
   const resolved = search.has("resolved");
   const [target, setTarget] = useState<Report>();
-  const resolve = useMutation(SupportService.method.resolveReport);
+  const resolve = useMutation(SupportService.method.resolveReport, { meta: { done: "対応済みにしました" } });
   const reports = useInfiniteQuery(SupportService.method.listReports, { resolved, pageToken: "" }, {
     pageParamKey: "pageToken", getNextPageParam: (last) => last.nextPageToken || undefined, refetchInterval: 30_000,
   });

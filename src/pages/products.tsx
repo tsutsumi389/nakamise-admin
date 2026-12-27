@@ -6,7 +6,7 @@ import { Link, useParams } from "react-router";
 import { reviewPageSize, useMe } from "../app.tsx";
 import { productLabels, taxLabels } from "../labels.ts";
 import { yen } from "../shared/format.ts";
-import { Ask, Empty, Field, Head, Loaded, More, Problem, ProductImage, State, text } from "../shared/ui.tsx";
+import { Ask, Careful, Empty, Field, Head, Icon, Loaded, More, Next, Problem, ProductImage, State, text } from "../shared/ui.tsx";
 
 export function ProductsPage() {
   const products = useInfiniteQuery(CatalogService.method.listProductsForReview, { pageSize: reviewPageSize, pageToken: "" }, {
@@ -42,17 +42,34 @@ export function ProductsPage() {
   );
 }
 
+/** 続けて審査できるよう、次の商品へ進める。 */
+function NextReview() {
+  const waiting = useQuery(CatalogService.method.listProductsForReview, { pageSize: reviewPageSize });
+  const [next] = waiting.data?.products ?? [];
+  if (!waiting.data || waiting.isFetching) return null;
+  if (!next) return <p className="calm"><Icon name="check" />審査を待つ商品は、もうありません。</p>;
+  return (
+    <Next title={`次は「${next.content?.name}」を審査する`} actions={<Link className="button" to={`/shops/${next.shopId}/products/${next.id}`}>次の商品を開く</Link>}>
+      <p className="sub">あと{waiting.data.products.length}{waiting.data.nextPageToken ? "件以上" : "件"}あります。</p>
+    </Next>
+  );
+}
+
 export function ProductPage() {
   const { shopId = "", productId = "" } = useParams();
+  return <ProductDetail key={productId} shopId={shopId} productId={productId} />;
+}
+
+function ProductDetail({ shopId, productId }: { shopId: string; productId: string }) {
   const { can } = useMe();
   const key = { shopId, productId };
   const product = useQuery(CatalogService.method.getProduct, key);
   const shop = useQuery(SellerService.method.getShop, { shopId });
   const categories = useQuery(CatalogService.method.listCategories, {});
-  const approve = useMutation(CatalogService.method.approveProduct);
-  const release = useMutation(CatalogService.method.releaseProduct);
-  const reject = useMutation(CatalogService.method.rejectProduct);
-  const stop = useMutation(CatalogService.method.stopProduct);
+  const approve = useMutation(CatalogService.method.approveProduct, { meta: { done: "承認し、公開しました" } });
+  const release = useMutation(CatalogService.method.releaseProduct, { meta: { done: "停止を解きました" } });
+  const reject = useMutation(CatalogService.method.rejectProduct, { meta: { done: "差し戻しました" } });
+  const stop = useMutation(CatalogService.method.stopProduct, { meta: { done: "販売を止めました" } });
   const [asking, setAsking] = useState<"reject" | "stop">();
   const close = { onSuccess: () => setAsking(undefined) };
   const reason = <Field label="理由" hint="店舗に見えます">{(p) => <textarea {...p} name="reason" required maxLength={500} />}</Field>;
@@ -65,16 +82,18 @@ export function ProductPage() {
           <>
             <Head title={c?.name} back={{ to: `/shops/${shopId}`, text: shop.data?.shop?.profile?.name ?? "店舗" }}>
               <State label={productLabels[p.status]} />
-              {can("product_reviewer") && p.status === ProductStatus.IN_REVIEW && (
-                <>
-                  <button className="button" disabled={approve.isPending} onClick={() => approve.mutate(key)}>承認して公開する</button>
-                  <button className="button danger" onClick={() => setAsking("reject")}>差し戻す</button>
-                </>
-              )}
-              {can("product_reviewer") && p.status === ProductStatus.PUBLISHED && <button className="button danger" onClick={() => setAsking("stop")}>販売を止める</button>}
               {can("product_reviewer") && p.status === ProductStatus.STOPPED && <button className="button" disabled={release.isPending} onClick={() => release.mutate(key)}>停止を解いて下書きに戻す</button>}
             </Head>
             <div className="stack">
+              {can("product_reviewer") && p.status === ProductStatus.IN_REVIEW && (
+                <Next title="公開してよいか決める" actions={<>
+                  <button className="button" disabled={approve.isPending} onClick={() => approve.mutate(key)}>承認して公開する</button>
+                  <button className="button quiet" onClick={() => setAsking("reject")}>差し戻す</button>
+                </>}>
+                  <p className="sub">写真、説明、価格を確かめてください。差し戻すと、理由を店舗に伝えます。</p>
+                </Next>
+              )}
+              {(approve.isSuccess || reject.isSuccess) && p.status !== ProductStatus.IN_REVIEW && <NextReview />}
               {p.statusReason && <p className="notice warn">理由: {p.statusReason}</p>}
               <Problem error={approve.error ?? release.error} />
               <section className="panel stack">
@@ -93,6 +112,7 @@ export function ProductPage() {
                   <tbody>{p.skus.filter((s) => s.active).map((s) => <tr key={s.id}><td>{s.name || "（呼び名なし）"}</td><td>{s.code}</td><td className="num">{yen(s.priceYen)}</td></tr>)}</tbody>
                 </table>
               </section>
+              {can("product_reviewer") && p.status === ProductStatus.PUBLISHED && <Careful items={[{ text: "問題のある商品を、お客さまの画面から消します。", action: "販売を止める", onClick: () => setAsking("stop") }]} />}
             </div>
             {asking === "reject" && (
               <Ask title="この商品を差し戻しますか？" action="差し戻す" danger pending={reject.isPending} error={reject.error} onClose={() => setAsking(undefined)} onSubmit={(f) => reject.mutate({ ...key, reason: text(f, "reason") }, close)}>
