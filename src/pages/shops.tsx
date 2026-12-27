@@ -54,7 +54,7 @@ export function ShopsPage() {
   );
 }
 
-type Asking = "approve" | "reject" | "suspend" | "close";
+type Asking = "rate" | "approve" | "reject" | "suspend" | "close";
 
 export function ShopPage() {
   const { shopId = "" } = useParams();
@@ -82,6 +82,7 @@ export function ShopPage() {
                 <>
                   {s.status === ShopStatus.SUSPENDED && <button className="button" disabled={resume.isPending} onClick={() => resume.mutate({ shopId })}>営業を再開する</button>}
                   {s.status === ShopStatus.ACTIVE && <button className="button danger" onClick={() => setAsking("suspend")}>休止させる</button>}
+                  <button className="button quiet" onClick={() => setAsking("rate")}>手数料率を変える</button>
                   <button className="button danger" onClick={() => setAsking("close")}>退店させる</button>
                 </>
               )}
@@ -115,6 +116,7 @@ export function ShopPage() {
 
 function Decide({ shop, asking, onClose }: { shop: Shop; asking: Asking; onClose: () => void }) {
   const approve = useMutation(SellerService.method.approveShop);
+  const setRate = useMutation(SellerService.method.setCommissionRate);
   const reject = useMutation(SellerService.method.rejectShop);
   const suspend = useMutation(SellerService.method.suspendShop);
   const close = useMutation(SellerService.method.closeShop);
@@ -123,15 +125,24 @@ function Decide({ shop, asking, onClose }: { shop: Shop; asking: Asking; onClose
   const done = { onSuccess: onClose };
   const name = `「${shop.profile?.name}」`;
   const reason = (hint: string) => <Field label="理由" hint={hint}>{(p) => <textarea {...p} name="reason" required maxLength={500} />}</Field>;
+  const rateField = (bps: number) => <Field label="販売手数料（%）" error={problem}>{(p) => <input {...p} name="rate" inputMode="decimal" defaultValue={String(bps / 100)} />}</Field>;
+  const withRate = (f: FormData, apply: (commissionRateBps: number) => void) => {
+    const rate = parsePercent(text(f, "rate"));
+    if (rate === undefined) return setProblem("0から100までの数を、小数2桁までで入力してください");
+    apply(rate);
+  };
   switch (asking) {
+    case "rate":
+      return (
+        <Ask title={`${name}の手数料率を変えますか？`} action="変える" pending={setRate.isPending} error={setRate.error} onClose={onClose} onSubmit={(f) => withRate(f, (commissionRateBps) => setRate.mutate({ shopId, commissionRateBps }, done))}>
+          <p>これから成立する注文に使います。成立した注文の手数料は変わりません。</p>
+          {rateField(shop.commissionRateBps)}
+        </Ask>
+      );
     case "approve":
       return (
-        <Ask title={`${name}を承認しますか？`} action="承認する" pending={approve.isPending} error={approve.error} onClose={onClose} onSubmit={(f) => {
-          const rate = parsePercent(text(f, "rate"));
-          if (rate === undefined) return setProblem("0から100までの数を、小数2桁までで入力してください");
-          approve.mutate({ shopId, commissionRateBps: rate }, done);
-        }}>
-          <Field label="販売手数料（%）" error={problem}>{(p) => <input {...p} name="rate" inputMode="decimal" defaultValue="10" />}</Field>
+        <Ask title={`${name}を承認しますか？`} action="承認する" pending={approve.isPending} error={approve.error} onClose={onClose} onSubmit={(f) => withRate(f, (commissionRateBps) => approve.mutate({ shopId, commissionRateBps }, done))}>
+          {rateField(1000)}
         </Ask>
       );
     case "reject":

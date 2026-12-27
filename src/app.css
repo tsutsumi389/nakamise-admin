@@ -10,3 +10,5 @@
 .inline-form { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
 .inline-form .field { flex: 1 1 260px; }
 @media (max-width: 860px) { .columns { grid-template-columns: minmax(0, 1fr); } }
+.month { width: auto; }
+.banner { margin-bottom: var(--gap-l); }
