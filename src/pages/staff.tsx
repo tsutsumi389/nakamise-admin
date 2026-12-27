@@ -37,7 +37,7 @@ export function StaffPage() {
 }
 
 function Edit({ staff, self, onClose }: { staff: Staff | undefined; self: boolean; onClose: () => void }) {
-  const save = useMutation(StaffService.method.setStaffRoles);
+  const save = useMutation(StaffService.method.setStaffRoles, { meta: { done: "スタッフの役割を保存しました" } });
   const [problem, setProblem] = useState<string>();
   const submit = (f: FormData) => {
     const chosen = f.getAll("role").map(String);

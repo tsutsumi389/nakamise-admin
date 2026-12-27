@@ -3,7 +3,7 @@ import { AccountingService } from "@nakamise/contracts/accounting/v1/accounting_
 import { CatalogService } from "@nakamise/contracts/catalog/v1/catalog_service";
 import { SellerService, ShopStatus } from "@nakamise/contracts/seller/v1/seller_service";
 import { SettlementService, SettlementStatus } from "@nakamise/contracts/settlement/v1/settlement_service";
-import { createBrowserRouter, Link, NavLink, Outlet, useOutletContext } from "react-router";
+import { createBrowserRouter, Link, Outlet, useOutletContext } from "react-router";
 import { SupportService, ThreadStatus } from "@nakamise/contracts/support/v1/support_service";
 import type { Role } from "./labels.ts";
 import { AccountingPage } from "./pages/accounting.tsx";
@@ -19,8 +19,9 @@ import { ReportsPage } from "./pages/reports.tsx";
 import { ReviewsPage } from "./pages/reviews.tsx";
 import { ShopPage, ShopsPage } from "./pages/shops.tsx";
 import { StaffPage } from "./pages/staff.tsx";
+import { type MenuGroup, type MenuItem, Side } from "./shared/menu.tsx";
 import { useSession, type Viewer } from "./shared/session.ts";
-import { Account, Empty, Gate, Icon, type IconName, Lantern, Loaded, Menu } from "./shared/ui.tsx";
+import { Account, Empty, Gate, Lantern, Loaded, Toasts } from "./shared/ui.tsx";
 
 export const reviewPageSize = 100;
 
@@ -47,33 +48,33 @@ function Layout({ viewer }: { viewer: Viewer }) {
   const consultations = useQuery(SupportService.method.listThreads, { status: ThreadStatus.ESCALATED, pageSize: reviewPageSize }, { enabled: can("support"), refetchInterval: 30_000 });
   const reports = useQuery(SupportService.method.listReports, { pageSize: reviewPageSize }, { enabled: can("support", "product_reviewer"), refetchInterval: 30_000 });
   const payouts = (toApprove.data?.settlements.length ?? 0) + (refused.data?.settlements.length ?? 0);
-  const menu: { to: string; text: string; icon: IconName; count?: number | undefined; show: boolean }[] = [
-    { to: "/", text: "ホーム", icon: "home", show: true },
-    { to: "/shops", text: "店舗", icon: "shop", count: shops.data?.shops.length, show: true },
-    { to: "/products", text: "商品の審査", icon: "products", count: products.data?.products.length, show: can("product_reviewer") },
-    { to: "/categories", text: "カテゴリ", icon: "category", show: can("product_reviewer") },
-    { to: "/consultations", text: "相談", icon: "chat", count: consultations.data?.threads.length, show: can("support") },
-    { to: "/reports", text: "通報", icon: "flag", count: reports.data?.reports.length, show: can("support", "product_reviewer") },
-    { to: "/reviews", text: "レビュー", icon: "star", show: can("support") },
-    { to: "/coupons", text: "クーポン", icon: "ticket", show: can() },
-    { to: "/analytics", text: "分析", icon: "chart", show: true },
-    { to: "/payouts", text: "支払い", icon: "money", count: payouts, show: can("accountant") },
-    { to: "/accounting", text: "会計", icon: "ledger", count: found.data?.discrepancies.length, show: can("accountant") },
-    { to: "/mail", text: "メールの記録", icon: "mail", show: true },
-    { to: "/staff", text: "スタッフ", icon: "people", show: can() },
+  const only = (items: (MenuItem & { show?: boolean })[]): MenuItem[] => items.filter((i) => i.show !== false).map(({ to, text, icon, count, end, main }) => ({ to, text, icon, count, end: !!end, main: !!main }));
+  const groups: MenuGroup[] = [
+    { items: only([{ to: "/", text: "ホーム", icon: "home", end: true, main: true }]) },
+    { title: "審査と対応", items: only([
+      { to: "/shops", text: "店舗", icon: "shop", count: shops.data?.shops.length, main: true },
+      { to: "/products", text: "商品の審査", icon: "products", count: products.data?.products.length, show: can("product_reviewer"), main: true },
+      { to: "/consultations", text: "相談", icon: "chat", count: consultations.data?.threads.length, show: can("support"), main: true },
+      { to: "/reports", text: "通報", icon: "flag", count: reports.data?.reports.length, show: can("support", "product_reviewer") },
+      { to: "/reviews", text: "レビュー", icon: "star", show: can("support") },
+    ]) },
+    { title: "お金", items: only([
+      { to: "/payouts", text: "支払い", icon: "money", count: payouts, show: can("accountant") },
+      { to: "/accounting", text: "会計", icon: "ledger", count: found.data?.discrepancies.length, show: can("accountant") },
+      { to: "/analytics", text: "分析", icon: "chart" },
+    ]) },
+    { title: "モールの管理", items: only([
+      { to: "/coupons", text: "クーポン", icon: "ticket", show: can() },
+      { to: "/categories", text: "カテゴリ", icon: "category", show: can("product_reviewer") },
+      { to: "/mail", text: "メールの記録", icon: "mail" },
+      { to: "/staff", text: "スタッフ", icon: "people", show: can() },
+    ]) },
   ];
   return (
     <div className="app">
-      <div className="side">
-        <Link className="logo" to="/"><Lantern /><span>nakamise<small>運営</small></span></Link>
-        <Menu>
-          {menu.filter((m) => m.show).map((m) => (
-            <NavLink key={m.to} to={m.to} end={m.to === "/"}><Icon name={m.icon} />{m.text}{!!m.count && <span className="count" aria-label={`対応待ち ${m.count}件`}>{m.count >= reviewPageSize ? `${reviewPageSize}+` : m.count}</span>}</NavLink>
-          ))}
-        </Menu>
-        <Account name={viewer.name} email={viewer.email} />
-      </div>
+      <Side groups={groups} account={<Account name={viewer.name} email={viewer.email} />} brand={<Link className="logo" to="/"><Lantern /><span>nakamise<small>運営</small></span></Link>} />
       <main className="main"><Outlet context={{ viewer, can } satisfies Me} /></main>
+      <Toasts />
     </div>
   );
 }

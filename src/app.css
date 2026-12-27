@@ -13,3 +13,7 @@
 .month { width: auto; }
 .banner { margin-bottom: var(--gap-l); }
 .report-actions { margin-top: var(--gap-m); }
+.queue .sub { flex: none; max-width: 45%; }
+.queue svg { width: 16px; height: 16px; color: var(--mute); }
+.tally { margin-left: 10px; color: var(--mute); font-size: var(--text-s); font-weight: 400; }
+.with-action { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }

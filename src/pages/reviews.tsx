@@ -8,7 +8,7 @@ import { ShopName } from "./shop-name.tsx";
 
 export function ReviewsPage() {
   const [target, setTarget] = useState<Review>();
-  const hide = useMutation(SupportService.method.hideReview);
+  const hide = useMutation(SupportService.method.hideReview, { meta: { done: "レビューを隠しました" } });
   return (
     <>
       <Head title="レビュー" />

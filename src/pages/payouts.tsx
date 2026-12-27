@@ -7,7 +7,7 @@ import { useMe } from "../app.tsx";
 import { settlementLabels } from "../labels.ts";
 import { count, dayLabel, yen } from "../shared/format.ts";
 import { Statement } from "../shared/statement.tsx";
-import { Ask, Empty, Head, Loaded, More, PrintButton, Problem, State } from "../shared/ui.tsx";
+import { Ask, Empty, Head, Loaded, More, Next, PrintButton, Problem, State } from "../shared/ui.tsx";
 import { ShopName } from "./shop-name.tsx";
 
 const filters = [
@@ -75,8 +75,8 @@ export function PayoutPage() {
   const { can } = useMe();
   const [asking, setAsking] = useState(false);
   const shop = useQuery(SellerService.method.getShop, { shopId });
-  const approve = useMutation(SettlementService.method.approveSettlement);
-  const retry = useMutation(SettlementService.method.retryPayout);
+  const approve = useMutation(SettlementService.method.approveSettlement, { meta: { done: "支払いを認めました" } });
+  const retry = useMutation(SettlementService.method.retryPayout, { meta: { done: "もう一度送金を始めました" } });
   const settlement = useQuery(SettlementService.method.getSettlement, { shopId, settlementId }, {
     refetchInterval: (q) => (q.state.data?.settlement?.status === SettlementStatus.PAYING ? 2_000 : false),
   });
@@ -90,10 +90,12 @@ export function PayoutPage() {
           <>
             <Head title={`${profile?.name ?? ""}　${dayLabel(s.cutoffAt)}の締め`} back={{ to: "/payouts", text: "出店者への支払い" }}>
               <State label={settlementLabels[s.status]} />
-              {can("accountant") && s.status === SettlementStatus.CLOSED && <button className="button" onClick={() => setAsking(true)}>支払いを認める</button>}
               {can("accountant") && s.status === SettlementStatus.FAILED && <button className="button" disabled={retry.isPending} onClick={() => retry.mutate({ shopId, settlementId })}>もう一度送金する</button>}
               <PrintButton />
             </Head>
+            {can("accountant") && s.status === SettlementStatus.CLOSED && (
+              <div className="banner"><Next title={`${yen(s.payoutYen)}の支払いを認める`} actions={<button className="button" onClick={() => setAsking(true)}>支払いを認める</button>}><p className="sub">下の明細を確かめてください。認めると、店舗へ送金します。</p></Next></div>
+            )}
             {s.status === SettlementStatus.FAILED && <p className="notice warn banner">決済代行会社に送金を断られました。口座の登録と、送金できる最低の額を確かめてから、もう一度送金してください。</p>}
             <Problem error={retry.error} />
             <Statement data={d} to={profile?.legalName ?? ""} />
