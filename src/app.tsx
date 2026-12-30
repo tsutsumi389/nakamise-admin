@@ -70,7 +70,7 @@ function Layout({ viewer }: { viewer: Viewer }) {
     { title: "モールの管理", items: only([
       { to: "/coupons", text: "クーポン", icon: "ticket", show: can() },
       { to: "/categories", text: "カテゴリ", icon: "category", show: can("product_reviewer") },
-      { to: "/mail", text: "メールの記録", icon: "mail" },
+      { to: "/mail", text: "メールの記録", icon: "mail", show: can("support") },
       { to: "/staff", text: "スタッフ", icon: "people", show: can() },
     ]) },
   ];
