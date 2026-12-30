@@ -6,6 +6,7 @@ import { Link, useParams } from "react-router";
 import { reviewPageSize, useMe } from "../app.tsx";
 import { productLabels, taxLabels } from "../labels.ts";
 import { yen } from "../shared/format.ts";
+import { OptionList } from "../shared/options.tsx";
 import { Ask, Careful, Empty, Field, Head, Icon, Loaded, More, Next, Problem, ProductImage, State, text } from "../shared/ui.tsx";
 
 export function ProductsPage() {
@@ -112,6 +113,7 @@ function ProductDetail({ shopId, productId }: { shopId: string; productId: strin
                   <tbody>{p.skus.filter((s) => s.active).map((s) => <tr key={s.id}><td>{s.name || "（呼び名なし）"}</td><td>{s.code}</td><td className="num">{yen(s.priceYen)}</td></tr>)}</tbody>
                 </table>
               </section>
+              {c && c.options.length > 0 && <section className="panel"><h2>注文のときに選ぶこと</h2><OptionList options={c.options} /></section>}
               {can("product_reviewer") && p.status === ProductStatus.PUBLISHED && <Careful items={[{ text: "問題のある商品を、お客さまの画面から消します。", action: "販売を止める", onClick: () => setAsking("stop") }]} />}
             </div>
             {asking === "reject" && (
