@@ -15,6 +15,7 @@ import { HomePage } from "./pages/home.tsx";
 import { MailPage } from "./pages/mail.tsx";
 import { PayoutPage, PayoutsPage } from "./pages/payouts.tsx";
 import { ProductPage, ProductsPage } from "./pages/products.tsx";
+import { RankingPage } from "./pages/ranking.tsx";
 import { ReportsPage } from "./pages/reports.tsx";
 import { ReviewsPage } from "./pages/reviews.tsx";
 import { ShopPage, ShopsPage } from "./pages/shops.tsx";
@@ -62,6 +63,7 @@ function Layout({ viewer }: { viewer: Viewer }) {
       { to: "/payouts", text: "支払い", icon: "money", count: payouts, show: can("accountant") },
       { to: "/accounting", text: "会計", icon: "ledger", count: found.data?.discrepancies.length, show: can("accountant") },
       { to: "/analytics", text: "分析", icon: "chart" },
+      { to: "/ranking", text: "売れ筋", icon: "star" },
     ]) },
     { title: "モールの管理", items: only([
       { to: "/coupons", text: "クーポン", icon: "ticket", show: can() },
@@ -98,6 +100,7 @@ export const router = createBrowserRouter([
       { path: "reviews", Component: ReviewsPage },
       { path: "coupons", Component: CouponsPage },
       { path: "analytics", Component: AnalyticsPage },
+      { path: "ranking", Component: RankingPage },
       { path: "payouts", Component: PayoutsPage },
       { path: "payouts/:shopId/:settlementId", Component: PayoutPage },
       { path: "accounting", Component: AccountingPage },
