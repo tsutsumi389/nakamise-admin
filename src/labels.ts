@@ -1,5 +1,6 @@
 import { Account, DiscrepancyKind, JournalKind } from "@nakamise/contracts/accounting/v1/accounting_service";
 import { ProductStatus, TaxCategory } from "@nakamise/contracts/catalog/v1/catalog_service";
+import { FeatureState } from "@nakamise/contracts/catalog/v1/feature_service";
 import { MessageStatus } from "@nakamise/contracts/notification/v1/notification_service";
 import { CanceledBy, OrderFailureReason, OrderStatus, type Order, ReturnReason, ReturnStatus, type SellerOrder, SellerOrderStatus } from "@nakamise/contracts/order/v1/order_service";
 import { PaymentStatus, RefundStatus } from "@nakamise/contracts/payment/v1/payment_service";
@@ -26,6 +27,14 @@ export const productLabels: Record<ProductStatus, Label> = {
   [ProductStatus.ARCHIVED]: { text: "販売終了", tone: "off" },
 };
 
+export const featureLabels: Record<FeatureState, Label> = {
+  [FeatureState.UNSPECIFIED]: { text: "不明", tone: "off" },
+  [FeatureState.DRAFT]: { text: "下書き", tone: "off" },
+  [FeatureState.SCHEDULED]: { text: "公開待ち", tone: "wait" },
+  [FeatureState.RUNNING]: { text: "公開中", tone: "good" },
+  [FeatureState.ENDED]: { text: "終了", tone: "off" },
+};
+
 export const taxLabels: Record<TaxCategory, string> = {
   [TaxCategory.UNSPECIFIED]: "",
   [TaxCategory.STANDARD]: "標準税率（10%）",
@@ -35,7 +44,7 @@ export const taxLabels: Record<TaxCategory, string> = {
 export const roles = [
   { id: "admin", text: "管理者", detail: "すべての操作と、スタッフの登録" },
   { id: "shop_reviewer", text: "出店審査", detail: "出店の承認、店舗の休止と再開、手数料率の変更" },
-  { id: "product_reviewer", text: "商品審査", detail: "商品の承認、販売の停止、カテゴリ" },
+  { id: "product_reviewer", text: "商品審査", detail: "商品の承認、販売の停止、カテゴリ、特集" },
   { id: "support", text: "顧客対応", detail: "注文を調べること、お客さまと店舗の相談、商品の通報、レビュー" },
   { id: "accountant", text: "経理", detail: "売上の締め、出店者への支払い、会計の記録" },
 ] as const;

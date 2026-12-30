@@ -11,6 +11,7 @@ import { AnalyticsPage } from "./pages/analytics.tsx";
 import { CategoriesPage } from "./pages/categories.tsx";
 import { ConsultationPage, ConsultationsPage } from "./pages/consultations.tsx";
 import { CouponsPage } from "./pages/coupons.tsx";
+import { FeaturePage, FeaturesPage, NewFeaturePage } from "./pages/features.tsx";
 import { HomePage } from "./pages/home.tsx";
 import { MailPage } from "./pages/mail.tsx";
 import { OrderPage, OrdersPage } from "./pages/orders.tsx";
@@ -68,6 +69,7 @@ function Layout({ viewer }: { viewer: Viewer }) {
       { to: "/ranking", text: "売れ筋", icon: "star" },
     ]) },
     { title: "モールの管理", items: only([
+      { to: "/features", text: "特集", icon: "ledger", show: can("product_reviewer") },
       { to: "/coupons", text: "クーポン", icon: "ticket", show: can() },
       { to: "/categories", text: "カテゴリ", icon: "category", show: can("product_reviewer") },
       { to: "/mail", text: "メールの記録", icon: "mail", show: can("support") },
@@ -102,6 +104,9 @@ export const router = createBrowserRouter([
       { path: "consultations/:threadId", Component: ConsultationPage },
       { path: "reports", Component: ReportsPage },
       { path: "reviews", Component: ReviewsPage },
+      { path: "features", Component: FeaturesPage },
+      { path: "features/new", Component: NewFeaturePage },
+      { path: "features/:featureId", Component: FeaturePage },
       { path: "coupons", Component: CouponsPage },
       { path: "analytics", Component: AnalyticsPage },
       { path: "ranking", Component: RankingPage },

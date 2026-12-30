@@ -36,3 +36,10 @@
 .below { margin-top: var(--gap-m); }
 .order-search { margin-bottom: var(--gap-l); }
 .states { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+
+/* 特集 */
+.picks { display: grid; }
+.picks li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: center; gap: 12px var(--gap-m); padding-block: 12px; border-top: 1px solid var(--line); }
+.picks li:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
+.picks.found li { grid-template-columns: minmax(0, 1fr) auto; }
+@media (max-width: 860px) { .picks:not(.found) li { grid-template-columns: minmax(0, 1fr); } }
