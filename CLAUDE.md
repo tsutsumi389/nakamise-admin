@@ -15,7 +15,7 @@ npm run lint && npm run typecheck && npm test  # 直している間の短い確�
 
 - メニューと役割の対応は `src/app.tsx`、画面は `src/pages/`。
 - `src/shared/`: 2つの画面で共通の部品、APIの呼び出し、エラーの文、表示の整形。
-- `src/labels.ts`: 状態の呼び名と色。
+- `src/labels.ts`: 状態の呼び名と色。`src/categories.ts`: カテゴリの親子の並べ方。
 - `cmd/server/`: 画面を配るサーバー。中身は nakamise-service-kit の `web` パッケージ。
 
 ## 書き方
