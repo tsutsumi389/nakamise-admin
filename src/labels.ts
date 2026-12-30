@@ -1,6 +1,8 @@
 import { Account, DiscrepancyKind, JournalKind } from "@nakamise/contracts/accounting/v1/accounting_service";
 import { ProductStatus, TaxCategory } from "@nakamise/contracts/catalog/v1/catalog_service";
 import { MessageStatus } from "@nakamise/contracts/notification/v1/notification_service";
+import { CanceledBy, OrderFailureReason, OrderStatus, type Order, ReturnReason, ReturnStatus, type SellerOrder, SellerOrderStatus } from "@nakamise/contracts/order/v1/order_service";
+import { PaymentStatus, RefundStatus } from "@nakamise/contracts/payment/v1/payment_service";
 import { ShopStatus } from "@nakamise/contracts/seller/v1/seller_service";
 import { SettlementStatus } from "@nakamise/contracts/settlement/v1/settlement_service";
 import { ReportReason } from "@nakamise/contracts/support/v1/support_service";
@@ -34,7 +36,7 @@ export const roles = [
   { id: "admin", text: "管理者", detail: "すべての操作と、スタッフの登録" },
   { id: "shop_reviewer", text: "出店審査", detail: "出店の承認、店舗の休止と再開、手数料率の変更" },
   { id: "product_reviewer", text: "商品審査", detail: "商品の承認、販売の停止、カテゴリ" },
-  { id: "support", text: "顧客対応", detail: "お客さまと店舗の相談、商品の通報、レビュー" },
+  { id: "support", text: "顧客対応", detail: "注文を調べること、お客さまと店舗の相談、商品の通報、レビュー" },
   { id: "accountant", text: "経理", detail: "売上の締め、出店者への支払い、会計の記録" },
 ] as const;
 
@@ -93,4 +95,68 @@ export const reportReasons: Record<ReportReason, string> = {
   [ReportReason.COUNTERFEIT]: "偽物や、権利を侵している疑い",
   [ReportReason.MISLEADING]: "説明が事実と違う",
   [ReportReason.OTHER]: "そのほか",
+};
+
+export const failureLabels: Record<OrderFailureReason, string> = {
+  [OrderFailureReason.UNSPECIFIED]: "成立せず",
+  [OrderFailureReason.PAYMENT_DECLINED]: "カードを断られた",
+  [OrderFailureReason.AUTHENTICATION_FAILED]: "本人認証ができなかった",
+  [OrderFailureReason.EXPIRED]: "支払いが時間内に終わらなかった",
+  [OrderFailureReason.OUT_OF_STOCK]: "在庫がなくなった",
+  [OrderFailureReason.DISCOUNT_UNAVAILABLE]: "クーポンかポイントを使えなくなった",
+};
+
+export const sellerOrderLabels: Record<SellerOrderStatus, Label> = {
+  [SellerOrderStatus.UNSPECIFIED]: { text: "不明", tone: "off" },
+  [SellerOrderStatus.PENDING]: { text: "支払い前", tone: "off" },
+  [SellerOrderStatus.CONFIRMED]: { text: "発送待ち", tone: "wait" },
+  [SellerOrderStatus.PREPARING]: { text: "発送の準備中", tone: "wait" },
+  [SellerOrderStatus.SHIPPED]: { text: "発送済み", tone: "good" },
+  [SellerOrderStatus.DELIVERED]: { text: "配達済み", tone: "good" },
+  [SellerOrderStatus.CANCELED]: { text: "取消", tone: "off" },
+};
+
+const canceledBy: Record<CanceledBy, string> = { [CanceledBy.UNSPECIFIED]: "取消", [CanceledBy.BUYER]: "お客さまが取消", [CanceledBy.SHOP]: "店舗が取消", [CanceledBy.STAFF]: "運営が取消" };
+export const sellerOrderLabel = (o: SellerOrder): Label =>
+  o.status === SellerOrderStatus.CANCELED ? { text: canceledBy[o.canceledBy], tone: "off" } : sellerOrderLabels[o.status];
+
+/** 注文の状態。成立した注文では、違う状態の店舗別注文ごとに1つずつ返す。 */
+export function orderLabels(o: Order): Label[] {
+  if (o.status === OrderStatus.FAILED) return [{ text: "成立せず", tone: "bad" }];
+  if (o.status === OrderStatus.AWAITING_PAYMENT) return [{ text: "支払い待ち", tone: "wait" }];
+  return [...new Map(o.sellerOrders.map(sellerOrderLabel).map((l) => [l.text, l])).values()];
+}
+
+export const returnLabels: Record<ReturnStatus, Label> = {
+  [ReturnStatus.UNSPECIFIED]: { text: "不明", tone: "off" },
+  [ReturnStatus.REQUESTED]: { text: "店舗の返事待ち", tone: "wait" },
+  [ReturnStatus.APPROVED]: { text: "商品の到着待ち", tone: "wait" },
+  [ReturnStatus.REJECTED]: { text: "店舗が断った", tone: "off" },
+  [ReturnStatus.REFUNDING]: { text: "返金の手続き中", tone: "wait" },
+  [ReturnStatus.REFUNDED]: { text: "返金済み", tone: "good" },
+  [ReturnStatus.NOT_ACCEPTED]: { text: "受け入れなかった", tone: "off" },
+};
+
+export const returnReasons: Record<ReturnReason, string> = {
+  [ReturnReason.UNSPECIFIED]: "不明",
+  [ReturnReason.DEFECTIVE]: "壊れている、または汚れている",
+  [ReturnReason.WRONG_ITEM]: "注文と違う商品が届いた",
+  [ReturnReason.CHANGED_MIND]: "お客さまの都合",
+};
+
+export const paymentLabels: Record<PaymentStatus, Label> = {
+  [PaymentStatus.UNSPECIFIED]: { text: "不明", tone: "off" },
+  [PaymentStatus.REQUIRES_ACTION]: { text: "本人認証を待っている", tone: "wait" },
+  [PaymentStatus.PROCESSING]: { text: "結果を確認中", tone: "wait" },
+  [PaymentStatus.AUTHORIZED]: { text: "売上の確定前", tone: "wait" },
+  [PaymentStatus.CAPTURED]: { text: "支払い済み", tone: "good" },
+  [PaymentStatus.CANCELED]: { text: "取り消した", tone: "off" },
+  [PaymentStatus.FAILED]: { text: "支払えなかった", tone: "bad" },
+};
+
+export const refundLabels: Record<RefundStatus, Label> = {
+  [RefundStatus.UNSPECIFIED]: { text: "不明", tone: "off" },
+  [RefundStatus.PENDING]: { text: "返金の手続き中", tone: "wait" },
+  [RefundStatus.SUCCEEDED]: { text: "返金済み", tone: "good" },
+  [RefundStatus.FAILED]: { text: "返金できず", tone: "bad" },
 };

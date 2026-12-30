@@ -12,8 +12,7 @@ const filters = [
 
 export const ConsultationsPage = () => <ThreadList title="お客さまと店舗の相談" filters={filters} empty="相談はありません" />;
 
-// 運営の画面に注文の内容はないので、注文についての相談では店舗を開く。
-const about = (t: Thread) => (t.productId ? `/shops/${t.shopId}/products/${t.productId}` : `/shops/${t.shopId}`);
+const about = (t: Thread) => (t.orderId ? `/orders/${t.orderId}` : `/shops/${t.shopId}/products/${t.productId}`);
 
 export function ConsultationPage() {
   const { threadId = "" } = useParams();

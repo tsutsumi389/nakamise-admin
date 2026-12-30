@@ -13,6 +13,7 @@ import { ConsultationPage, ConsultationsPage } from "./pages/consultations.tsx";
 import { CouponsPage } from "./pages/coupons.tsx";
 import { HomePage } from "./pages/home.tsx";
 import { MailPage } from "./pages/mail.tsx";
+import { OrderPage, OrdersPage } from "./pages/orders.tsx";
 import { PayoutPage, PayoutsPage } from "./pages/payouts.tsx";
 import { ProductPage, ProductsPage } from "./pages/products.tsx";
 import { RankingPage } from "./pages/ranking.tsx";
@@ -55,6 +56,7 @@ function Layout({ viewer }: { viewer: Viewer }) {
     { title: "審査と対応", items: only([
       { to: "/shops", text: "店舗", icon: "shop", count: shops.data?.shops.length, main: true },
       { to: "/products", text: "商品の審査", icon: "products", count: products.data?.products.length, show: can("product_reviewer"), main: true },
+      { to: "/orders", text: "注文", icon: "orders", show: can("support") },
       { to: "/consultations", text: "相談", icon: "chat", count: consultations.data?.threads.length, show: can("support"), main: true },
       { to: "/reports", text: "通報", icon: "flag", count: reports.data?.reports.length, show: can("support", "product_reviewer") },
       { to: "/reviews", text: "レビュー", icon: "star", show: can("support") },
@@ -93,6 +95,8 @@ export const router = createBrowserRouter([
       { path: "shops/:shopId", Component: ShopPage },
       { path: "products", Component: ProductsPage },
       { path: "shops/:shopId/products/:productId", Component: ProductPage },
+      { path: "orders", Component: OrdersPage },
+      { path: "orders/:orderId", Component: OrderPage },
       { path: "categories", Component: CategoriesPage },
       { path: "consultations", Component: ConsultationsPage },
       { path: "consultations/:threadId", Component: ConsultationPage },
