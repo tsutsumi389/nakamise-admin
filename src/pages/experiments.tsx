@@ -3,7 +3,7 @@ import { type Experiment, type ExperimentResult, ExperimentService, ExperimentSt
 import { useState } from "react";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router";
 import { useMe } from "../app.tsx";
-import { experimentLabels, letter, places, rowsOf, variantText, verdictText } from "../experiments.ts";
+import { endOf, experimentLabels, letter, places, rowsOf, variantText, verdictText } from "../experiments.ts";
 import { dateLabel, dayLabel } from "../shared/format.ts";
 import { Ask, Careful, Empty, Field, Head, Loaded, More, Next, Problem, State, text } from "../shared/ui.tsx";
 import { Unsaved } from "../shared/unsaved.tsx";
@@ -53,7 +53,7 @@ export function ExperimentsPage() {
   );
 }
 
-const Period = ({ experiment: e }: { experiment: Experiment }) => <>{dayLabel(e.startedAt)}から{dayLabel(e.finishedAt ?? e.endsAt)}</>;
+const Period = ({ experiment: e }: { experiment: Experiment }) => <>{dayLabel(e.startedAt)}から{dayLabel(endOf(e))}</>;
 
 /** 比べられる場所ごとの、いまの見せ方と、できること。 */
 function Places({ targets, open }: { targets: ExperimentTargetStatus[]; open: Experiment[] }) {
@@ -86,7 +86,7 @@ function Places({ targets, open }: { targets: ExperimentTargetStatus[]; open: Ex
       </ul>
       {changing && (
         <Ask title={`${places[changing.target]?.name}を変えますか？`} action="変える" pending={choose.isPending} error={choose.error} onClose={close} onSubmit={() => choose.mutate({ target: changing.target, variant: other }, { onSuccess: close })}>
-          <p>全員に「{variantText(changing.target, other)}」を見せます。お客さまの画面には、すぐに反映されます。どちらがよいか分からないときは、実験で比べられます。</p>
+          <p>全員に「{variantText(changing.target, other)}」を見せます。お客さまの画面には、15秒ほどで反映されます。どちらがよいか分からないときは、実験で比べられます。</p>
         </Ask>
       )}
     </section>
@@ -207,7 +207,7 @@ function Detail({ experiment: e, result }: { experiment: Experiment; result: Exp
             <div><dt>A（{100 - e.bPercent}%）</dt><dd>{place?.a}</dd></div>
             <div><dt>B（{e.bPercent}%）</dt><dd>{place?.b}</dd></div>
             <div><dt>数える人</dt><dd>{place?.who}</dd></div>
-            <div><dt>期間</dt><dd>{dateLabel(e.startedAt)}から{dateLabel(e.endsAt)}</dd></div>
+            <div><dt>期間</dt><dd>{dateLabel(e.startedAt)}から{dateLabel(endOf(e))}</dd></div>
             {e.hypothesis && <div><dt>確かめたいこと</dt><dd className="text">{e.hypothesis}</dd></div>}
           </dl>
         </section>
