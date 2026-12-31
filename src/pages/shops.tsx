@@ -1,6 +1,6 @@
 import { useInfiniteQuery, useMutation, useQuery } from "@connectrpc/connect-query";
 import { CatalogService } from "@nakamise/contracts/catalog/v1/catalog_service";
-import { SellerService, type Shop, ShopStatus } from "@nakamise/contracts/seller/v1/seller_service";
+import { SellerService, type Shop, type ShopDesign, ShopStatus } from "@nakamise/contracts/seller/v1/seller_service";
 import { useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { useMe } from "../app.tsx";
@@ -99,6 +99,7 @@ export function ShopPage() {
                   {open && <div><dt>送料</dt><dd>{yen(s.shippingRule?.flatFeeYen ?? 0n)}{!!s.shippingRule?.freeThresholdYen && `（${yen(s.shippingRule.freeThresholdYen)}以上で無料）`}</dd></div>}
                 </dl>
               </section>
+              <ShopDesignView design={s.design} />
               {s.status !== ShopStatus.APPLIED && s.status !== ShopStatus.REJECTED && <ShopProducts shopId={shopId} />}
               {can("shop_reviewer") && open && (
                 <Careful items={[
@@ -112,6 +113,24 @@ export function ShopPage() {
         );
       }}
     </Loaded>
+  );
+}
+
+/** 店舗が決めた、店舗のページの中身。審査をしないので、運営が後から確かめられるようにする。 */
+function ShopDesignView({ design: d }: { design: ShopDesign | undefined }) {
+  if (!d) return null;
+  const images = [d.logoUrl, d.coverImageUrl, ...d.sections.map((s) => s.imageUrl)].filter((u) => u !== "");
+  const texts = [d.tagline, d.announcement, ...d.sections.flatMap((s) => [s.heading, s.text])].filter((t) => t !== "");
+  if (images.length + texts.length === 0) return null;
+  return (
+    <section className="panel stack">
+      <div>
+        <h2>店舗のページの写真と文</h2>
+        <p className="sub">店舗が自由に決めたもので、審査はしていません。問題があれば、店舗に直してもらうか、休止させてください。</p>
+      </div>
+      {images.length > 0 && <div className="photos">{images.map((u, i) => <a key={i} href={u} target="_blank" rel="noreferrer" aria-label={`${i + 1}枚目の写真を開く`}><ProductImage src={u} name="" /></a>)}</div>}
+      {texts.map((t, i) => <p key={i} className="text">{t}</p>)}
+    </section>
   );
 }
 
