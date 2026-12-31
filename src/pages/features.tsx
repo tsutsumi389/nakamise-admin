@@ -2,7 +2,7 @@ import { useInfiniteQuery, useMutation, useQuery } from "@connectrpc/connect-que
 import { type Feature, FeatureService, FeatureState } from "@nakamise/contracts/catalog/v1/feature_service";
 import { SearchService } from "@nakamise/contracts/search/v1/search_service";
 import { useState } from "react";
-import { Link, useNavigate, useParams, useSearchParams } from "react-router";
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router";
 import { type FeatureValues, isOpen, type ItemRow, moveUp, newSection, readFeature, type SectionRow, sectionsOf, toInput } from "../feature-input.ts";
 import { featureLabels } from "../labels.ts";
 import { dateLabel, yen } from "../shared/format.ts";
@@ -65,11 +65,13 @@ export function NewFeaturePage() {
   const navigate = useNavigate();
   const [key] = useState(() => crypto.randomUUID());
   const create = useMutation(FeatureService.method.createFeature, { meta: { done: "下書きを作りました" } });
+  // 送った入力が残っている間に移ると、保存していない入力とみなされて止まる。フォームを消してから移る。
+  if (create.data?.feature) return <Navigate replace to={`/features/${create.data.feature.id}`} />;
   return (
     <>
       <Head title="特集を作る" back={{ to: "/features", text: "特集" }} />
       <FeatureForm pending={create.isPending} error={create.error} saved={create.isSuccess} action="下書きを作る" onClose={() => void navigate("/features")}
-        onSave={(content) => create.mutate({ content, idempotencyKey: key }, { onSuccess: (r) => void navigate(`/features/${r.feature?.id}`) })} />
+        onSave={(content) => create.mutate({ content, idempotencyKey: key })} />
     </>
   );
 }

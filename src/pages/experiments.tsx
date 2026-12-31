@@ -1,7 +1,7 @@
 import { useInfiniteQuery, useMutation, useQuery } from "@connectrpc/connect-query";
 import { type Experiment, type ExperimentResult, ExperimentService, ExperimentState, ExperimentTarget, type ExperimentTargetStatus, ExperimentVariant, ExperimentVerdict } from "@nakamise/contracts/analytics/v1/experiment_service";
 import { useState } from "react";
-import { Link, useNavigate, useParams, useSearchParams } from "react-router";
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router";
 import { useMe } from "../app.tsx";
 import { experimentLabels, letter, places, rowsOf, variantText, verdictText } from "../experiments.ts";
 import { dateLabel, dayLabel } from "../shared/format.ts";
@@ -104,16 +104,17 @@ export function NewExperimentPage() {
   const place = places[target];
   const back = { to: "/experiments", text: "A/Bテスト" };
   if (!can()) return <><Head title="実験を始める" back={back} /><Empty title="管理者だけが始められます" /></>;
+  // 送った入力が残っている間に移ると、保存していない入力とみなされて止まる。フォームを消してから移る。
+  if (start.data?.experiment) return <Navigate replace to={`/experiments/${start.data.experiment.id}`} />;
   return (
     <>
       <Head title="実験を始める" back={back} />
       <form className="form" onChange={() => setDirty(true)} onSubmit={(e) => {
         e.preventDefault();
         const f = new FormData(e.currentTarget);
-        start.mutate({ target, name: text(f, "name"), hypothesis: text(f, "hypothesis"), bPercent: Number(text(f, "percent")), days: Number(text(f, "days")), idempotencyKey: key },
-          { onSuccess: (r) => void navigate(`/experiments/${r.experiment?.id}`) });
+        start.mutate({ target, name: text(f, "name"), hypothesis: text(f, "hypothesis"), bPercent: Number(text(f, "percent")), days: Number(text(f, "days")), idempotencyKey: key });
       }}>
-        <Unsaved when={dirty && !start.isSuccess} />
+        <Unsaved when={dirty} />
         <fieldset className="panel" disabled={start.isPending}>
           <legend>比べること</legend>
           <div className="fields">
