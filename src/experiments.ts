@@ -1,4 +1,4 @@
-import { type Difference, type ExperimentResult, ExperimentState, ExperimentTarget, ExperimentVariant, ExperimentVerdict, type VariantResult } from "@nakamise/contracts/analytics/v1/experiment_service";
+import { type Difference, type Experiment, type ExperimentResult, ExperimentState, ExperimentTarget, ExperimentVariant, ExperimentVerdict, type VariantResult } from "@nakamise/contracts/analytics/v1/experiment_service";
 import { count, yen } from "./shared/format.ts";
 import type { Label } from "./shared/ui.tsx";
 
@@ -21,6 +21,9 @@ export const experimentLabels: Record<ExperimentState, Label> = {
   [ExperimentState.AWAITING_DECISION]: { text: "決めるのを待っている", tone: "wait" },
   [ExperimentState.FINISHED]: { text: "終了", tone: "off" },
 };
+
+/** 数えるのをやめた時刻。途中で終えると終えたとき、最後まで続けると、終えるのを待っていた間を含めず、期間の終わり。 */
+export const endOf = ({ endsAt, finishedAt }: Pick<Experiment, "endsAt" | "finishedAt">) => (finishedAt && endsAt && finishedAt.seconds < endsAt.seconds ? finishedAt : endsAt);
 
 /** 判定と、その読み方。finished は、途中で終えた実験のとき true。 */
 export function verdictText(v: ExperimentVerdict, finished: boolean): { title: string; text: string; warn?: boolean } {

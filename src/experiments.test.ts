@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { create } from "@bufbuild/protobuf";
-import { ExperimentResultSchema, ExperimentTarget, ExperimentVariant } from "@nakamise/contracts/analytics/v1/experiment_service";
-import { places, rowsOf, variantText } from "./experiments.ts";
+import { ExperimentResultSchema, ExperimentSchema, ExperimentTarget, ExperimentVariant } from "@nakamise/contracts/analytics/v1/experiment_service";
+import { endOf, places, rowsOf, variantText } from "./experiments.ts";
 
 test("割合の差はポイントで、範囲が0をまたがなければ確かな差とする", () => {
   const rows = rowsOf(create(ExperimentResultSchema, {
@@ -25,4 +25,9 @@ test("まだ誰も見ていなくても表示できる", () => {
 test("すべての場所に、AとBの説明がある", () => {
   for (const t of Object.values(ExperimentTarget).filter((v) => typeof v === "number" && v !== ExperimentTarget.UNSPECIFIED)) assert.ok(places[t as ExperimentTarget]);
   assert.equal(variantText(ExperimentTarget.CART_SUGGESTIONS, ExperimentVariant.B), "B: 出さない");
+});
+
+test("期間は、途中で終えたら終えたときまで、過ぎてから決めたら予定の終わりまで", () => {
+  const at = (endsAt: bigint, finishedAt?: bigint) => endOf(create(ExperimentSchema, { endsAt: { seconds: endsAt }, ...(finishedAt && { finishedAt: { seconds: finishedAt } }) }))?.seconds;
+  assert.deepEqual([at(200n), at(200n, 100n), at(200n, 300n)], [200n, 100n, 200n]);
 });
