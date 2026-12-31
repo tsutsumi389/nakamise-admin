@@ -43,3 +43,11 @@
 .picks li:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
 .picks.found li { grid-template-columns: minmax(0, 1fr) auto; }
 @media (max-width: 860px) { .picks:not(.found) li { grid-template-columns: minmax(0, 1fr); } }
+
+/* A/Bテスト */
+.places li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px var(--gap-l); padding-block: var(--gap-m); }
+.places li + li { border-top: 1px solid var(--line); }
+.places li:first-child { padding-top: 0; }
+.places li:last-child { padding-bottom: 0; }
+.places li > div:first-child { flex: 1 1 320px; display: grid; gap: 4px; }
+.places h3 + .sub { color: var(--ink); }

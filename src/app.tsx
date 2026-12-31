@@ -1,5 +1,6 @@
 import { useQuery } from "@connectrpc/connect-query";
 import { AccountingService } from "@nakamise/contracts/accounting/v1/accounting_service";
+import { ExperimentService, ExperimentState } from "@nakamise/contracts/analytics/v1/experiment_service";
 import { CatalogService } from "@nakamise/contracts/catalog/v1/catalog_service";
 import { SellerService, ShopStatus } from "@nakamise/contracts/seller/v1/seller_service";
 import { SettlementService, SettlementStatus } from "@nakamise/contracts/settlement/v1/settlement_service";
@@ -11,6 +12,7 @@ import { AnalyticsPage } from "./pages/analytics.tsx";
 import { CategoriesPage } from "./pages/categories.tsx";
 import { ConsultationPage, ConsultationsPage } from "./pages/consultations.tsx";
 import { CouponsPage } from "./pages/coupons.tsx";
+import { ExperimentPage, ExperimentsPage, NewExperimentPage } from "./pages/experiments.tsx";
 import { FeaturePage, FeaturesPage, NewFeaturePage } from "./pages/features.tsx";
 import { HomePage } from "./pages/home.tsx";
 import { MailPage } from "./pages/mail.tsx";
@@ -50,6 +52,8 @@ function Layout({ viewer }: { viewer: Viewer }) {
   const found = useQuery(AccountingService.method.listDiscrepancies, {}, { enabled: can("accountant"), refetchInterval: 30_000 });
   const consultations = useQuery(SupportService.method.listThreads, { status: ThreadStatus.ESCALATED, pageSize: reviewPageSize }, { enabled: can("support"), refetchInterval: 30_000 });
   const reports = useQuery(SupportService.method.listReports, { pageSize: reviewPageSize }, { enabled: can("support", "product_reviewer"), refetchInterval: 30_000 });
+  const experiments = useQuery(ExperimentService.method.listExperiments, { pageSize: reviewPageSize }, { enabled: can(), refetchInterval: 300_000 });
+  const undecided = experiments.data?.experiments.filter((e) => e.state === ExperimentState.AWAITING_DECISION).length;
   const payouts = (toApprove.data?.settlements.length ?? 0) + (refused.data?.settlements.length ?? 0);
   const only = (items: (MenuItem & { show?: boolean })[]): MenuItem[] => items.filter((i) => i.show !== false).map(({ to, text, icon, count, end, main }) => ({ to, text, icon, count, end: !!end, main: !!main }));
   const groups: MenuGroup[] = [
@@ -70,6 +74,7 @@ function Layout({ viewer }: { viewer: Viewer }) {
     ]) },
     { title: "モールの管理", items: only([
       { to: "/features", text: "特集", icon: "ledger", show: can("product_reviewer") },
+      { to: "/experiments", text: "A/Bテスト", icon: "chart", count: undecided },
       { to: "/coupons", text: "クーポン", icon: "ticket", show: can() },
       { to: "/categories", text: "カテゴリ", icon: "category", show: can("product_reviewer") },
       { to: "/mail", text: "メールの記録", icon: "mail", show: can("support") },
@@ -107,6 +112,9 @@ export const router = createBrowserRouter([
       { path: "features", Component: FeaturesPage },
       { path: "features/new", Component: NewFeaturePage },
       { path: "features/:featureId", Component: FeaturePage },
+      { path: "experiments", Component: ExperimentsPage },
+      { path: "experiments/new", Component: NewExperimentPage },
+      { path: "experiments/:experimentId", Component: ExperimentPage },
       { path: "coupons", Component: CouponsPage },
       { path: "analytics", Component: AnalyticsPage },
       { path: "ranking", Component: RankingPage },
