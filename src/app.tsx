@@ -24,6 +24,7 @@ import { ReportsPage } from "./pages/reports.tsx";
 import { ReviewsPage } from "./pages/reviews.tsx";
 import { ShopPage, ShopsPage } from "./pages/shops.tsx";
 import { StaffPage } from "./pages/staff.tsx";
+import { WordsPage } from "./pages/words.tsx";
 import { type MenuGroup, type MenuItem, Side } from "./shared/menu.tsx";
 import { useSession, type Viewer } from "./shared/session.ts";
 import { Account, Empty, Gate, Lantern, Loaded, Toasts } from "./shared/ui.tsx";
@@ -74,6 +75,7 @@ function Layout({ viewer }: { viewer: Viewer }) {
     ]) },
     { title: "モールの管理", items: only([
       { to: "/features", text: "特集", icon: "ledger", show: can("product_reviewer") },
+      { to: "/words", text: "探された言葉", icon: "chat", show: can("product_reviewer") },
       { to: "/experiments", text: "A/Bテスト", icon: "chart", count: undecided },
       { to: "/coupons", text: "クーポン", icon: "ticket", show: can() },
       { to: "/categories", text: "カテゴリ", icon: "category", show: can("product_reviewer") },
@@ -122,6 +124,7 @@ export const router = createBrowserRouter([
       { path: "payouts/:shopId/:settlementId", Component: PayoutPage },
       { path: "accounting", Component: AccountingPage },
       { path: "mail", Component: MailPage },
+      { path: "words", Component: WordsPage },
       { path: "staff", Component: StaffPage },
       { path: "*", Component: Missing },
     ],
