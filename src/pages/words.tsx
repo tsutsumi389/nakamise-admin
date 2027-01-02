@@ -7,8 +7,8 @@ import { Ask, Empty, Field, Head, Loaded, More, State, text } from "../shared/ui
 import { readSynonym } from "../synonym-input.ts";
 
 const views = [
-  { id: "missed", text: "見つからなかった言葉" },
-  { id: "all", text: "すべての言葉" },
+  { id: "missed", text: "見つからなかった" },
+  { id: "all", text: "すべて" },
   { id: "synonyms", text: "言い換え" },
 ];
 const spans = [7, 30, 90];
